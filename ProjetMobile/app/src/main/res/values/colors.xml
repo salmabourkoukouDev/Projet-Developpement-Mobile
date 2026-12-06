@@ -2,4 +2,17 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Couleurs ShopEasy : bleu + jaune "soleil" -->
+    <color name="bleu">#0B4EA2</color>
+    <color name="bleu_fonce">#083B7A</color>
+    <color name="jaune">#FFC20E</color>
+    <color name="jaune_clair">#FFF6D6</color>
+
+    <color name="texte">#1F2937</color>
+    <color name="texte_secondaire">#6B7280</color>
+    <color name="gris_fond">#F2F4F7</color>
+    <color name="gris_bordure">#E3E6EA</color>
+    <color name="rouge">#D92D20</color>
+    <color name="vert">#12873D</color>
 </resources>
