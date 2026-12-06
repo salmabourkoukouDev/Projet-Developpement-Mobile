@@ -20,7 +20,8 @@ import java.util.ArrayList;
 /**
  * F7 : Historique des commandes.
  *  - peut recevoir "orderId" et "montant" de CheckoutActivity (nouvelle commande)
- *  - liste affichée avec simple_list_item_2 + getView() (comme dans le cours)
+ *  - liste affichée avec simple_list_item_2 + getView() 
+ * Réalisé par : Khadija Ezzaytouni — Groupe 12
  */
 public class OrdersActivity extends AppCompatActivity {
 

@@ -1,9 +1,9 @@
 package com.example.projetmobile.model;
 
-import java.util.ArrayList;
-
-/**
+import java.util.ArrayList;/**
  * Une commande validée dans CheckoutActivity.
+ *
+ * Réalisé par : Salma Bourkoukou — Groupe 12
  */
 public class Order {
 

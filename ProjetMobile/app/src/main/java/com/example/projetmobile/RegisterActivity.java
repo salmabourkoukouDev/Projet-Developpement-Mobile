@@ -15,6 +15,7 @@ import com.example.projetmobile.data.DataStore;
 /**
  * F1 : Inscription.
  *  - "S'inscrire" -> LoginActivity (email de l'utilisateur)
+ * Réalisé par : Widad Ait Issa — Groupe 12, ShopEasy
  */
 public class RegisterActivity extends AppCompatActivity {
 

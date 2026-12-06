@@ -24,6 +24,7 @@ import java.util.Locale;
  * F6 : Validation de commande.
  *  - reçoit "produits" (ArrayList<String>) et "total" (double) de CartActivity
  *  - "Confirmer la commande" -> OrdersActivity (informations de la commande)
+ * Réalisé par : Khadija Ezzaytouni — Groupe 12
  */
 public class CheckoutActivity extends AppCompatActivity {
 

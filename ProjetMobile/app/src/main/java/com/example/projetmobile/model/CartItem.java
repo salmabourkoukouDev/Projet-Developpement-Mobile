@@ -1,5 +1,5 @@
 package com.example.projetmobile.model;
-
+// Réalisé par : Salma Bourkoukou — Groupe 12
 /**
  * Une ligne du panier : un produit + une quantité.
  */

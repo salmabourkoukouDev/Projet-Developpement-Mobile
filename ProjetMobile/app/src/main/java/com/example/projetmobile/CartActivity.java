@@ -21,6 +21,7 @@ import java.util.ArrayList;
 /**
  * F5 : Gestion du panier (modifier les quantités, supprimer, calculer le total).
  *  - "Commander" -> CheckoutActivity (produits + montant total)
+ * Réalisé par : Selma Belattar — Groupe 12
  */
 public class CartActivity extends AppCompatActivity {
 

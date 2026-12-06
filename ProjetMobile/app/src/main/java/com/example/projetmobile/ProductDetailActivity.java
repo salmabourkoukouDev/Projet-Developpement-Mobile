@@ -17,6 +17,7 @@ import com.example.projetmobile.model.Product;
  * F4 : Détails d'un produit.
  *  - reçoit "productId" de MainActivity
  *  - "Ajouter au panier" puis "Panier" -> CartActivity (panier mis à jour, partagé via DataStore)
+ * Réalisé par : Selma Belattar — Groupe 12
  */
 public class ProductDetailActivity extends AppCompatActivity {
 

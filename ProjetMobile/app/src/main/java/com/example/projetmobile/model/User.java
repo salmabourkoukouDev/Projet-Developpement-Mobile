@@ -1,5 +1,5 @@
 package com.example.projetmobile.model;
-
+// Réalisé par : Salma Bourkoukou — Groupe 12
 /**
  * Un utilisateur de l'application (créé par RegisterActivity).
  */

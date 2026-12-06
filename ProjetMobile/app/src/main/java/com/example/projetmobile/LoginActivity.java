@@ -17,6 +17,7 @@ import com.example.projetmobile.model.User;
  * F2 : Authentification (activité de lancement).
  *  - "Créer un compte"  -> RegisterActivity (aucune donnée)
  *  - "Se connecter"     -> MainActivity (identifiant de l'utilisateur)
+ * Réalisé par : Widad Ait Issa — Groupe 12, ShopEasy
  */
 public class LoginActivity extends AppCompatActivity {
 

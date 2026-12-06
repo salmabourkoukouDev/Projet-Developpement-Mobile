@@ -23,6 +23,7 @@ import com.example.projetmobile.model.User;
 import java.util.ArrayList;
 
 /**
+ * Réalisé par : Salma Bourkoukou — Groupe 12
  * F3 : Catalogue des produits (recherche + filtre par catégorie).
  *  - clic sur un produit  -> ProductDetailActivity (identifiant du produit)
  *  - bouton "Panier"      -> CartActivity

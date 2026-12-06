@@ -7,7 +7,7 @@ import com.example.projetmobile.model.Product;
 import com.example.projetmobile.model.User;
 
 import java.util.ArrayList;
-
+// Réalisé par : Salma Bourkoukou — Groupe 12
 /**
  * Stockage des données EN MÉMOIRE (ArrayList static).
  *
