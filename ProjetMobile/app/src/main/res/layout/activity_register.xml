@@ -1,104 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- F1 : Inscription -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F5F6FA">
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:padding="28dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ShopEasy"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:textColor="#3157A4"
-            android:layout_marginTop="35dp"/>
+            style="@style/Entete"
+            android:text="Créer un compte" />
+
+        <LinearLayout
+            style="@style/Carte"
+            android:layout_margin="20dp">
+
+            <!-- Nom et prénom sur la même ligne -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/edtNom"
+                    style="@style/Champ"
+                    android:layout_width="0dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:hint="Nom"
+                    android:inputType="textPersonName" />
+
+                <EditText
+                    android:id="@+id/edtPrenom"
+                    style="@style/Champ"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:hint="Prénom"
+                    android:inputType="textPersonName" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/edtEmail"
+                style="@style/Champ"
+                android:hint="Email"
+                android:inputType="textEmailAddress" />
+
+            <EditText
+                android:id="@+id/edtTelephone"
+                style="@style/Champ"
+                android:hint="Téléphone (06XXXXXXXX)"
+                android:inputType="phone" />
+
+            <EditText
+                android:id="@+id/edtPassword"
+                style="@style/Champ"
+                android:hint="Mot de passe (6 caractères min.)"
+                android:inputType="textPassword" />
+
+            <EditText
+                android:id="@+id/edtConfirm"
+                style="@style/Champ"
+                android:hint="Confirmer le mot de passe"
+                android:inputType="textPassword" />
+
+            <CheckBox
+                android:id="@+id/checkConditions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="J'accepte les conditions d'utilisation"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnRegister"
+                style="@style/BoutonBleu"
+                android:layout_marginTop="12dp"
+                android:text="S'inscrire" />
+        </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/txtLogin"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Create Your Account"
-            android:textSize="23sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginTop="25dp"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sign up to start shopping with us"
-            android:textSize="14sp"
-            android:textColor="#777777"
-            android:layout_marginBottom="28dp"/>
-
-        <EditText
-            android:id="@+id/etFullName"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Full Name"
-            android:padding="14dp"
-            android:inputType="textPersonName"
-            android:layout_marginBottom="15dp"
-            android:background="@android:drawable/edit_text"/>
-
-        <EditText
-            android:id="@+id/etEmail"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Email Address"
-            android:padding="14dp"
-            android:inputType="textEmailAddress"
-            android:layout_marginBottom="15dp"
-            android:background="@android:drawable/edit_text"/>
-
-        <EditText
-            android:id="@+id/etPassword"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Password"
-            android:padding="14dp"
-            android:inputType="textPassword"
-            android:layout_marginBottom="15dp"
-            android:background="@android:drawable/edit_text"/>
-
-        <EditText
-            android:id="@+id/etConfirmPassword"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Confirm Password"
-            android:padding="14dp"
-            android:inputType="textPassword"
-            android:layout_marginBottom="25dp"
-            android:background="@android:drawable/edit_text"/>
-
-        <Button
-            android:id="@+id/btnRegister"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="REGISTER"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#3157A4"/>
-
-        <TextView
-            android:id="@+id/tvGoToLogin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Already have an account? Login"
-            android:textSize="14sp"
-            android:textColor="#3157A4"
-            android:layout_marginTop="25dp"
-            android:padding="10dp"/>
-
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:padding="8dp"
+            android:text="Déjà un compte ?  Se connecter"
+            android:textColor="@color/bleu"
+            android:textStyle="bold" />
     </LinearLayout>
-
 </ScrollView>

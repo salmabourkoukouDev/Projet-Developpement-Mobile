@@ -1,75 +1,88 @@
-
 package com.example.projetmobile;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.util.Patterns;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.model.User;
+
+/**
+ * F2 : Authentification (activité de lancement).
+ *  - "Créer un compte"  -> RegisterActivity (aucune donnée)
+ *  - "Se connecter"     -> MainActivity (identifiant de l'utilisateur)
+ */
 public class LoginActivity extends AppCompatActivity {
 
-    EditText etLoginEmail, etLoginPassword;
-    Button btnLogin;
-    TextView tvForgotPassword, tvGoToRegister;
+    // "Se souvenir de moi" : garde l'email tant que l'application est ouverte
+    private static String emailMemorise = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Connect XML components with Java
-        etLoginEmail = findViewById(R.id.etLoginEmail);
-        etLoginPassword = findViewById(R.id.etLoginPassword);
+        EditText edtEmail = findViewById(R.id.edtEmail);
+        EditText edtPassword = findViewById(R.id.edtPassword);
+        CheckBox checkRemember = findViewById(R.id.checkRemember);
+        TextView txtForgot = findViewById(R.id.txtForgot);
+        Button btnLogin = findViewById(R.id.btnLogin);
+        TextView txtInscription = findViewById(R.id.txtInscription);
 
-        btnLogin = findViewById(R.id.btnLogin);
-        tvForgotPassword = findViewById(R.id.tvForgotPassword);
-        tvGoToRegister = findViewById(R.id.tvGoToRegister);
-
-        // Login button
-        btnLogin.setOnClickListener(v -> loginUser());
-
-    }
-
-    private void loginUser() {
-
-        String email = etLoginEmail.getText().toString().trim();
-        String password = etLoginPassword.getText().toString();
-
-        // Check empty fields
-        if (email.isEmpty()) {
-            etLoginEmail.setError("Email is required");
-            etLoginEmail.requestFocus();
-            return;
+        // Email transmis par RegisterActivity après l'inscription
+        String emailInscrit = getIntent().getStringExtra("email");
+        if (emailInscrit != null) {
+            edtEmail.setText(emailInscrit);
+            edtPassword.requestFocus();
+        } else {
+            edtEmail.setText(emailMemorise);
         }
 
-        if (password.isEmpty()) {
-            etLoginPassword.setError("Password is required");
-            etLoginPassword.requestFocus();
-            return;
-        }
+        btnLogin.setOnClickListener(v -> {
+            String email = edtEmail.getText().toString().trim();
+            String mdp = edtPassword.getText().toString();
 
-        // Validate email
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etLoginEmail.setError("Enter a valid email address");
-            etLoginEmail.requestFocus();
-            return;
-        }
+            // Validation des saisies
+            if (email.isEmpty()) {
+                edtEmail.setError("Saisissez votre email");
+                return;
+            }
+            if (!email.contains("@") || !email.contains(".")) {
+                edtEmail.setError("Email invalide");
+                return;
+            }
+            if (mdp.length() < 6) {
+                edtPassword.setError("Au moins 6 caractères");
+                return;
+            }
 
-        // Validate password length
-        if (password.length() < 6) {
-            etLoginPassword.setError(
-                    "Password must contain at least 6 characters");
-            etLoginPassword.requestFocus();
-            return;
-        }
+            User user = DataStore.connecter(email, mdp);
+            if (user == null) {
+                Toast.makeText(this, "Email ou mot de passe incorrect", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-        // Successful form validation
-        Toast.makeText(this,
-                "Login form validated successfully!",
-                Toast.LENGTH_LONG).show();
+            emailMemorise = checkRemember.isChecked() ? email : "";
+            DataStore.utilisateurConnecte = user.getId();
+
+            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+            intent.putExtra("userId", user.getId());
+            startActivity(intent);
+            finish(); // le bouton Retour ne revient pas à l'écran de connexion
+        });
+
+        txtInscription.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+            startActivity(intent);
+        });
+
+        txtForgot.setOnClickListener(v ->
+                Toast.makeText(this, "Fonctionnalité bientôt disponible", Toast.LENGTH_SHORT).show());
     }
 }
