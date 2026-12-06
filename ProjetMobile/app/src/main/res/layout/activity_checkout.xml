@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F6 : Validation de commande -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Entete"
+        android:text="Validation de la commande" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Livraison -->
+            <LinearLayout style="@style/Carte">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Informations de livraison"
+                    android:textColor="@color/texte"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edtNomComplet"
+                    style="@style/Champ"
+                    android:hint="Nom complet"
+                    android:inputType="textPersonName" />
+
+                <EditText
+                    android:id="@+id/edtAdresse"
+                    style="@style/Champ"
+                    android:hint="Adresse"
+                    android:inputType="textPostalAddress" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/edtVille"
+                        style="@style/Champ"
+                        android:layout_width="0dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:hint="Ville"
+                        android:inputType="text" />
+
+                    <EditText
+                        android:id="@+id/edtTelephone"
+                        style="@style/Champ"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:hint="Téléphone"
+                        android:inputType="phone" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Mode de paiement"
+                    android:textColor="@color/texte"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spinnerPaiement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- Récapitulatif -->
+            <LinearLayout
+                style="@style/Carte"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Récapitulatif"
+                    android:textColor="@color/texte"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtProduits"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="@color/texte" />
+
+                <!-- TableLayout : libellé / valeur, la colonne 1 est étirée -->
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:stretchColumns="1">
+
+                    <TableRow>
+                        <TextView
+                            android:padding="4dp"
+                            android:text="Sous-total"
+                            android:textColor="@color/texte_secondaire" />
+
+                        <TextView
+                            android:id="@+id/txtSousTotal"
+                            android:gravity="end"
+                            android:padding="4dp"
+                            android:textColor="@color/texte" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            android:padding="4dp"
+                            android:text="Livraison"
+                            android:textColor="@color/texte_secondaire" />
+
+                        <TextView
+                            android:id="@+id/txtLivraison"
+                            android:gravity="end"
+                            android:padding="4dp"
+                            android:textColor="@color/texte" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            android:padding="4dp"
+                            android:text="Total à payer"
+                            android:textColor="@color/texte"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtTotal"
+                            android:gravity="end"
+                            android:padding="4dp"
+                            android:textColor="@color/bleu"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+                </TableLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:padding="10dp">
+
+        <Button
+            android:id="@+id/btnAnnuler"
+            style="@style/BoutonJaune"
+            android:layout_width="0dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="Retour" />
+
+        <Button
+            android:id="@+id/btnConfirmer"
+            style="@style/BoutonBleu"
+            android:layout_width="0dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="2"
+            android:text="Confirmer la commande" />
+    </LinearLayout>
+</LinearLayout>

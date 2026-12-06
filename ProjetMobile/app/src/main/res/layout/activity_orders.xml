@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F7 : Historique des commandes -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Entete"
+        android:text="Mes commandes" />
+
+    <!-- Bandeau affiché juste après une nouvelle commande -->
+    <TextView
+        android:id="@+id/txtConfirmation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="12dp"
+        android:background="@drawable/bg_promo"
+        android:padding="14dp"
+        android:textColor="@color/vert"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/txtAucuneCommande"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Vous n'avez encore passé aucune commande."
+        android:textColor="@color/texte_secondaire"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/listCommandes"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card" />
+
+    <TextView
+        style="@style/TexteGris"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:text="Touchez une commande pour voir son détail"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/btnRetourCatalogue"
+        style="@style/BoutonBleu"
+        android:layout_margin="12dp"
+        android:text="Retour au catalogue" />
+</LinearLayout>
