@@ -17,6 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.data.DatabaseHelper;
 import com.example.projetmobile.model.Product;
 import com.example.projetmobile.model.User;
 
@@ -39,15 +40,18 @@ public class MainActivity extends AppCompatActivity {
     private Spinner spinnerCategorie;
     private TextView txtResultats;
     private Button btnPanier;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        databaseHelper = new DatabaseHelper(this);
+
         // Identifiant transmis par LoginActivity
         int userId = getIntent().getIntExtra("userId", -1);
-        User user = DataStore.getUtilisateur(userId);
+        User user = databaseHelper.getUtilisateur(userId);
 
         TextView txtBienvenue = findViewById(R.id.txtBienvenue);
         edtRecherche = findViewById(R.id.edtRecherche);
@@ -163,6 +167,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void majBoutonPanier() {
-        btnPanier.setText("Panier (" + DataStore.nombreArticles() + ")");
+        int n = databaseHelper.nombreArticles(DataStore.utilisateurConnecte); // SUM(quantite) dans SQLite
+        btnPanier.setText("Panier (" + n + ")");
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }
