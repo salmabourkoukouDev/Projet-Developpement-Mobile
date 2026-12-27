@@ -1,34 +1,38 @@
 package com.example.projetmobile;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
-import com.example.projetmobile.model.Order;
-
-import java.util.ArrayList;
+import com.example.projetmobile.data.DatabaseHelper;
 
 /**
  * F7 : Historique des commandes.
  *  - peut recevoir "orderId" et "montant" de CheckoutActivity (nouvelle commande)
- *  - liste affichée avec simple_list_item_2 + getView() 
+ *  - commandes lues dans la table SQLite "commande"
+ *  - liste affichée avec SimpleCursorAdapter + simple_list_item_2
  * Réalisé par : Khadija Ezzaytouni — Groupe 12
  */
 public class OrdersActivity extends AppCompatActivity {
+
+    private DatabaseHelper databaseHelper;
+    private SimpleCursorAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
+
+        databaseHelper = new DatabaseHelper(this);
 
         TextView txtConfirmation = findViewById(R.id.txtConfirmation);
         TextView txtAucuneCommande = findViewById(R.id.txtAucuneCommande);
@@ -44,37 +48,40 @@ public class OrdersActivity extends AppCompatActivity {
             txtConfirmation.setVisibility(View.VISIBLE);
         }
 
-        ArrayList<Order> commandes = DataStore.getCommandes(DataStore.utilisateurConnecte);
+        // SELECT : Cursor -> SimpleCursorAdapter -> ListView
+        Cursor cursor = databaseHelper.afficherCommandes(DataStore.utilisateurConnecte);
 
-        if (commandes.isEmpty()) {
+        if (cursor.getCount() == 0) {
             listCommandes.setVisibility(View.GONE);
             txtAucuneCommande.setVisibility(View.VISIBLE);
         }
 
-        // text1 : "Commande n°1001" (toString), text2 : date, montant et statut
-        ArrayAdapter<Order> adapter = new ArrayAdapter<Order>(this,
-                android.R.layout.simple_list_item_2, android.R.id.text1, commandes) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View ligne = super.getView(position, convertView, parent);
-                Order o = commandes.get(position);
-                TextView text2 = ligne.findViewById(android.R.id.text2);
-                text2.setText(o.getDate() + "  •  " + DataStore.prix(o.getMontant())
-                        + "  •  " + o.getStatut());
-                return ligne;
-            }
-        };
+        // from : colonnes du Cursor ; to : TextView de simple_list_item_2
+        String[] from = {"titre", "details"};
+        int[] to = {android.R.id.text1, android.R.id.text2};
+
+        adapter = new SimpleCursorAdapter(this,
+                android.R.layout.simple_list_item_2, cursor, from, to, 0);
         listCommandes.setAdapter(adapter);
 
-        // Détail d'une commande au clic
+        // Détail d'une commande au clic (le Cursor appartient à l'adaptateur : on ne le ferme pas ici)
         listCommandes.setOnItemClickListener((parent, view, position, id) -> {
-            Order o = commandes.get(position);
-            String details = "Commande n°" + o.getId() + "\n";
-            for (String p : o.getProduits()) {
-                details += "• " + p + "\n";
-            }
-            details += "Paiement : " + o.getPaiement();
-            Toast.makeText(this, details, Toast.LENGTH_LONG).show();
+            Cursor c = (Cursor) parent.getItemAtPosition(position);
+            String produits = c.getString(c.getColumnIndexOrThrow("produits"));
+            double montant = c.getDouble(c.getColumnIndexOrThrow("montant"));
+            String paiement = c.getString(c.getColumnIndexOrThrow("paiement"));
+            String adresse = c.getString(c.getColumnIndexOrThrow("adresse"));
+            String statut = c.getString(c.getColumnIndexOrThrow("statut"));
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Commande n°" + id)
+                    .setMessage(produits
+                            + "\n\nTotal : " + DataStore.prix(montant)
+                            + "\nPaiement : " + paiement
+                            + "\nStatut : " + statut
+                            + "\n\nLivraison :\n" + adresse)
+                    .setPositiveButton("Fermer", null)
+                    .show();
         });
 
         // Revenir au catalogue (MainActivity est déjà dans la pile)
@@ -85,5 +92,13 @@ public class OrdersActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+    }
+
+    // Libérer les ressources : fermer le Cursor (changeCursor(null)) et la base
+    @Override
+    protected void onDestroy() {
+        if (adapter != null) adapter.changeCursor(null);
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }

@@ -2,6 +2,7 @@ package com.example.projetmobile;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,7 +13,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
-import com.example.projetmobile.model.Order;
+import com.example.projetmobile.data.DatabaseHelper;
 import com.example.projetmobile.model.User;
 
 import java.text.SimpleDateFormat;
@@ -24,14 +25,19 @@ import java.util.Locale;
  * F6 : Validation de commande.
  *  - reçoit "produits" (ArrayList<String>) et "total" (double) de CartActivity
  *  - "Confirmer la commande" -> OrdersActivity (informations de la commande)
+ *  - la commande est enregistrée dans la table SQLite "commande"
  * Réalisé par : Khadija Ezzaytouni — Groupe 12
  */
 public class CheckoutActivity extends AppCompatActivity {
+
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_checkout);
+
+        databaseHelper = new DatabaseHelper(this);
 
         // Données reçues du panier
         ArrayList<String> produits = getIntent().getStringArrayListExtra("produits");
@@ -54,7 +60,7 @@ public class CheckoutActivity extends AppCompatActivity {
         Button btnConfirmer = findViewById(R.id.btnConfirmer);
 
         // Pré-remplir avec les infos de l'utilisateur connecté
-        User user = DataStore.getUtilisateur(DataStore.utilisateurConnecte);
+        User user = databaseHelper.getUtilisateur(DataStore.utilisateurConnecte);
         if (user != null) {
             edtNomComplet.setText(user.getPrenom() + " " + user.getNom());
             edtTelephone.setText(user.getTelephone());
@@ -112,16 +118,34 @@ public class CheckoutActivity extends AppCompatActivity {
             String date = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(new Date());
             String adresseComplete = nomComplet + ", " + adresse + ", " + ville + " (" + telephone + ")";
 
-            Order commande = DataStore.ajouterCommande(DataStore.utilisateurConnecte, date,
-                    listeProduits, total, adresseComplete, paiement);
-            DataStore.viderPanier();
+            // Les produits sont enregistrés en une seule colonne texte, une ligne par produit
+            String texteProduits = TextUtils.join("\n", listeProduits);
+
+            // INSERT dans la table commande (retourne le numéro de la commande, ou -1)
+            long orderId = databaseHelper.ajouterCommande(DataStore.utilisateurConnecte, date,
+                    texteProduits, total, adresseComplete, paiement);
+            if (orderId == -1) {
+                Toast.makeText(this, "Erreur lors de l'enregistrement de la commande",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // DELETE : le panier est vidé
+            databaseHelper.viderPanier(DataStore.utilisateurConnecte);
 
             // Informations de la commande -> OrdersActivity
             Intent intent = new Intent(CheckoutActivity.this, OrdersActivity.class);
-            intent.putExtra("orderId", commande.getId());
-            intent.putExtra("montant", commande.getMontant());
+            intent.putExtra("orderId", (int) orderId);
+            intent.putExtra("montant", total);
             startActivity(intent);
             finish();
         });
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }
