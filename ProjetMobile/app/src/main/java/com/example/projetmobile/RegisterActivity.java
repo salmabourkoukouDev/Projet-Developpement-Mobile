@@ -10,7 +10,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.data.DatabaseHelper;
 
 /**
  * F1 : Inscription.
@@ -19,10 +19,14 @@ import com.example.projetmobile.data.DataStore;
  */
 public class RegisterActivity extends AppCompatActivity {
 
+    private DatabaseHelper databaseHelper;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+
+        databaseHelper = new DatabaseHelper(this);
 
         EditText edtNom = findViewById(R.id.edtNom);
         EditText edtPrenom = findViewById(R.id.edtPrenom);
@@ -55,7 +59,7 @@ public class RegisterActivity extends AppCompatActivity {
                 edtEmail.setError("Email invalide");
                 return;
             }
-            if (DataStore.emailExiste(email)) {
+            if (databaseHelper.emailExiste(email)) {
                 edtEmail.setError("Cet email est déjà utilisé");
                 return;
             }
@@ -77,7 +81,12 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            DataStore.ajouterUtilisateur(nom, prenom, email, telephone, mdp);
+            // INSERT dans la table utilisateur (retourne -1 en cas d'échec)
+            long id = databaseHelper.ajouterUtilisateur(nom, prenom, email, telephone, mdp);
+            if (id == -1) {
+                Toast.makeText(this, "Erreur lors de la création du compte", Toast.LENGTH_SHORT).show();
+                return;
+            }
             Toast.makeText(this, "Compte créé ! Connectez-vous.", Toast.LENGTH_SHORT).show();
 
             // Retour à l'écran de connexion avec l'email pré-rempli
@@ -89,5 +98,12 @@ public class RegisterActivity extends AppCompatActivity {
 
         // LoginActivity est toujours dans la pile : finish() suffit pour y revenir
         txtLogin.setOnClickListener(v -> finish());
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }

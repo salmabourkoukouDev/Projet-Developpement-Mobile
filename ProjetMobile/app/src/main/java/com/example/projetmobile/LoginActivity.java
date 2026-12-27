@@ -11,6 +11,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.data.DatabaseHelper;
 import com.example.projetmobile.model.User;
 
 /**
@@ -21,6 +22,8 @@ import com.example.projetmobile.model.User;
  */
 public class LoginActivity extends AppCompatActivity {
 
+    private DatabaseHelper databaseHelper;
+
     // "Se souvenir de moi" : garde l'email tant que l'application est ouverte
     private static String emailMemorise = "";
 
@@ -28,6 +31,9 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+
+        // Base SQLite (créée au premier lancement, avec le compte de démonstration)
+        databaseHelper = new DatabaseHelper(this);
 
         EditText edtEmail = findViewById(R.id.edtEmail);
         EditText edtPassword = findViewById(R.id.edtPassword);
@@ -63,7 +69,7 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            User user = DataStore.connecter(email, mdp);
+            User user = databaseHelper.connecter(email, mdp); // SELECT dans la table utilisateur
             if (user == null) {
                 Toast.makeText(this, "Email ou mot de passe incorrect", Toast.LENGTH_SHORT).show();
                 return;
@@ -85,5 +91,12 @@ public class LoginActivity extends AppCompatActivity {
 
         txtForgot.setOnClickListener(v ->
                 Toast.makeText(this, "Fonctionnalité bientôt disponible", Toast.LENGTH_SHORT).show());
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }
