@@ -11,22 +11,26 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.data.DatabaseHelper;
 import com.example.projetmobile.model.Product;
 
 /**
  * F4 : Détails d'un produit.
  *  - reçoit "productId" de MainActivity
- *  - "Ajouter au panier" puis "Panier" -> CartActivity (panier mis à jour, partagé via DataStore)
+ *  - "Ajouter au panier" puis "Panier" -> CartActivity (panier enregistré dans SQLite)
  * Réalisé par : Selma Belattar — Groupe 12
  */
 public class ProductDetailActivity extends AppCompatActivity {
 
     private int quantite = 1;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_detail);
+
+        databaseHelper = new DatabaseHelper(this);
 
         int productId = getIntent().getIntExtra("productId", -1);
         Product produit = DataStore.getProduit(productId);
@@ -82,7 +86,8 @@ public class ProductDetailActivity extends AppCompatActivity {
         });
 
         btnAjouter.setOnClickListener(v -> {
-            DataStore.ajouterAuPanier(produit, quantite);
+            // INSERT (ou UPDATE de la quantité) dans la table panier
+            databaseHelper.ajouterAuPanier(DataStore.utilisateurConnecte, produit.getId(), quantite);
             Toast.makeText(this, quantite + " x " + produit.getNom() + " ajouté(s) au panier",
                     Toast.LENGTH_SHORT).show();
             quantite = 1;
@@ -93,5 +98,12 @@ public class ProductDetailActivity extends AppCompatActivity {
                 startActivity(new Intent(ProductDetailActivity.this, CartActivity.class)));
 
         btnRetour.setOnClickListener(v -> finish());
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }

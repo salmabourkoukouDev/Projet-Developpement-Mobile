@@ -11,9 +11,11 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.projetmobile.data.DataStore;
+import com.example.projetmobile.data.DatabaseHelper;
 import com.example.projetmobile.model.CartItem;
 
 import java.util.ArrayList;
@@ -21,11 +23,14 @@ import java.util.ArrayList;
 /**
  * F5 : Gestion du panier (modifier les quantités, supprimer, calculer le total).
  *  - "Commander" -> CheckoutActivity (produits + montant total)
+ *  - le panier est enregistré dans la table SQLite "panier" (CRUD complet)
  * Réalisé par : Selma Belattar — Groupe 12
  */
 public class CartActivity extends AppCompatActivity {
 
-    private ArrayList<CartItem> panier;
+    private final ArrayList<CartItem> panier = new ArrayList<>();
+    private DatabaseHelper databaseHelper;
+    private int userId;
     private ArrayAdapter<CartItem> adapter;
 
     private ListView listPanier;
@@ -48,7 +53,8 @@ public class CartActivity extends AppCompatActivity {
         btnCommander = findViewById(R.id.btnCommander);
         Button btnContinuer = findViewById(R.id.btnContinuer);
 
-        panier = DataStore.getPanier();
+        databaseHelper = new DatabaseHelper(this);
+        userId = DataStore.utilisateurConnecte;
 
         // ArrayAdapter avec un layout de ligne personnalisé : on redéfinit getView()
         adapter = new ArrayAdapter<CartItem>(this, R.layout.item_cart, R.id.txtNomProduit, panier) {
@@ -72,24 +78,31 @@ public class CartActivity extends AppCompatActivity {
 
                 btnMoins.setOnClickListener(v -> {
                     if (item.getQuantite() > 1) {
-                        item.setQuantite(item.getQuantite() - 1);
+                        databaseHelper.modifierQuantite(item.getId(), item.getQuantite() - 1); // UPDATE
                         rafraichir();
                     }
                 });
 
                 btnPlus.setOnClickListener(v -> {
                     if (item.getQuantite() < 10) {
-                        item.setQuantite(item.getQuantite() + 1);
+                        databaseHelper.modifierQuantite(item.getId(), item.getQuantite() + 1); // UPDATE
                         rafraichir();
                     }
                 });
 
-                btnSupprimer.setOnClickListener(v -> {
-                    panier.remove(item);
-                    rafraichir();
-                    Toast.makeText(CartActivity.this, item.getProduit().getNom() + " supprimé",
-                            Toast.LENGTH_SHORT).show();
-                });
+                // Confirmation avant la suppression (AlertDialog), puis DELETE
+                btnSupprimer.setOnClickListener(v ->
+                        new AlertDialog.Builder(CartActivity.this)
+                                .setTitle("Confirmation")
+                                .setMessage("Retirer " + item.getProduit().getNom() + " du panier ?")
+                                .setPositiveButton("Supprimer", (dialog, which) -> {
+                                    databaseHelper.supprimerDuPanier(item.getId());
+                                    rafraichir();
+                                    Toast.makeText(CartActivity.this, item.getProduit().getNom() + " supprimé",
+                                            Toast.LENGTH_SHORT).show();
+                                })
+                                .setNegativeButton("Non", null)
+                                .show());
 
                 return ligne;
             }
@@ -113,7 +126,7 @@ public class CartActivity extends AppCompatActivity {
 
             Intent intent = new Intent(CartActivity.this, CheckoutActivity.class);
             intent.putStringArrayListExtra("produits", produits);
-            intent.putExtra("total", DataStore.totalPanier());
+            intent.putExtra("total", calculerTotal());
             startActivity(intent);
         });
 
@@ -127,8 +140,13 @@ public class CartActivity extends AppCompatActivity {
         rafraichir();
     }
 
-    /** Met à jour la liste, le total et l'affichage "panier vide". */
+    /**
+     * Relit le panier dans SQLite (SELECT) après chaque modification,
+     * puis met à jour la liste, le total et l'affichage "panier vide".
+     */
     private void rafraichir() {
+        panier.clear();
+        panier.addAll(databaseHelper.getPanier(userId));
         adapter.notifyDataSetChanged();
 
         boolean vide = panier.isEmpty();
@@ -136,8 +154,8 @@ public class CartActivity extends AppCompatActivity {
         txtPanierVide.setVisibility(vide ? View.VISIBLE : View.GONE);
         btnCommander.setEnabled(!vide);
 
-        double total = DataStore.totalPanier();
-        txtNbArticles.setText(DataStore.nombreArticles() + " article(s)");
+        double total = calculerTotal();
+        txtNbArticles.setText(databaseHelper.nombreArticles(userId) + " article(s)");
         txtTotal.setText(DataStore.prix(total));
 
         double reste = DataStore.LIVRAISON_GRATUITE_DES - total;
@@ -146,5 +164,20 @@ public class CartActivity extends AppCompatActivity {
         } else {
             txtLivraisonInfo.setText("Livraison gratuite !");
         }
+    }
+
+    private double calculerTotal() {
+        double total = 0;
+        for (CartItem item : panier) {
+            total += item.getSousTotal();
+        }
+        return total;
+    }
+
+    // Libérer la connexion à la base quand l'écran est détruit
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }
